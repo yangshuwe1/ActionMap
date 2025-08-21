@@ -1,0 +1,25 @@
+.container-fluid
+  .row
+    .col-md-8.offset-md-2
+      .table-responsive-md.pt-5
+        %table.table.table-striped.table-hover#events
+          %caption Table of Representatives
+          %thead.thead-dark
+            %tr
+              %th Name
+              %th Office
+              %th Links
+          %tbody
+            - (@representatives || []).uniq(&:id).each do |rep|
+              %tr
+                %td
+                  = link_to rep.name, representative_path(rep)
+                %td= rep.title
+                %td
+                  .btn-group
+                    = link_to representative_path(rep), class: 'btn btn-outline-secondary' do
+                      %i.fas.fa-id-card
+                      Profile
+                    = link_to representative_news_items_path(rep), class: 'btn btn-primary ml-2' do
+                      %i.fas.fa-newspaper
+                      News Articles

@@ -1,0 +1,36 @@
+.container.py-5
+  .row
+    .col-md-8.offset-md-2
+      .card.shadow
+        .card-body
+          .d-flex.align-items-center.mb-4
+            - if @representative.photo_url.present?
+              %img.img-thumbnail.mr-3{
+                src: @representative.photo_url,
+                alt: @representative.name,
+                width: 120,
+                height: 120
+              }
+            %div
+              %h2.mb-0= @representative.name
+              %p.text-muted.mb-0= @representative.title
+              - if @representative.party.present?
+                %span.badge.badge-pill.badge-info.mt-2= @representative.party
+          %hr/
+          %h5 Contact
+          %dl.row
+            %dt.col-sm-3.text-md-right Street
+            %dd.col-sm-9= @representative.street.presence || '—'
+            %dt.col-sm-3.text-md-right City
+            %dd.col-sm-9= @representative.city.presence || '—'
+            %dt.col-sm-3.text-md-right State
+            %dd.col-sm-9= @representative.state.presence || '—'
+            %dt.col-sm-3.text-md-right ZIP
+            %dd.col-sm-9= @representative.zip.presence || '—'
+          .mt-4
+            = link_to representative_news_items_path(@representative), class: 'btn btn-primary' do
+              %i.fas.fa-newspaper
+              View News Articles
+            = link_to representatives_path, class: 'btn btn-light ml-2' do
+              %i.fas.fa-list
+              All Representatives

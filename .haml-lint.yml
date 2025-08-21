@@ -1,0 +1,34 @@
+linters:
+  LineLength:
+    max: 120
+    severity: error
+
+  # HAML expects 2 spaces. Using 4 here causes the "Only supported indentation is 2 spaces" errors.
+  Indentation:
+    enabled: true
+    character: space
+    width: 2
+    severity: error
+
+  # haml-lint delegates many checks to RuboCop; ignore the layout cops that
+  # constantly fight HAML indentation/alignment in templates.
+  RuboCop:
+    enabled: true
+    ignored_cops:
+      - Layout/IndentationWidth
+      - Layout/ArgumentAlignment
+      - Layout/FirstArgumentIndentation
+      - Layout/FirstArrayElementIndentation
+      - Layout/FirstHashElementIndentation
+      - Layout/HashAlignment
+      - Layout/SpaceInsideParens
+      - Layout/ClosingParenthesisIndentation
+      - Layout/ParameterAlignment
+
+  # Optional: you had a warning about instance vars in partials; disable if you don’t want to refactor them now
+  InstanceVariables:
+    enabled: false
+
+exclude:
+  - 'node_modules/**/*'
+  - 'vendor/**/*'

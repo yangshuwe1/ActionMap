@@ -1,0 +1,70 @@
+name: All Specs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    # Use SQLite in CI (your Gemfile has sqlite3 in :development,:test and pg only in :production)
+    env:
+      RAILS_ENV: test
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+      DISABLE_SPRING: 1               # avoid Spring in CI
+      BUNDLE_WITHOUT: "development:production"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3.8'        # matches your Gemfile/.ruby-version
+          bundler-cache: true          # caches gems by Gemfile.lock
+
+      - name: System deps (SQLite headers for native build)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsqlite3-dev
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '13.14.0'      # matches your package.json/engine
+          cache: 'yarn'
+
+      - name: Install Yarn 1.19.x
+        run: npm i -g yarn@1.19.1
+
+      - name: Install JS deps
+        run: yarn install --frozen-lockfile
+
+      - name: Prepare DB (sqlite)
+        run: bundle exec rails db:prepare
+
+      - name: RSpec
+        run: bundle exec rspec
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage/coverage.xml
+          commit: ${{ github.sha }}
+          branch: ${{ github.ref_name }}
+
+      - name: Cucumber
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: CUCUMBER_PUBLISH_QUIET=true bundle exec cucumber
+
+      - name: Upload coverage (SimpleCov)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
